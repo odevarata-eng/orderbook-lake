@@ -1,0 +1,220 @@
+{
+ "checks": [
+  {
+   "name": "C1 bytes framed == file size",
+   "severity": "error",
+   "status": "PASS",
+   "n_checked": 368366634,
+   "n_failed": 0,
+   "note": "368,366,634 frames; bytes framed 11,245,883,092 vs file 11,245,883,092; last message S/C: True"
+  },
+  {
+   "name": "C2 source file",
+   "severity": "error",
+   "status": "PASS",
+   "n_checked": 3,
+   "n_failed": 0,
+   "note": "gz 4,764,426,091 bytes; sha256 8c97b5b13bc451c0...; gzip CRC OK: True"
+  },
+  {
+   "name": "C3 count identities",
+   "severity": "error",
+   "status": "PASS",
+   "n_checked": 31,
+   "n_failed": 0,
+   "note": "368,366,634 messages, 18 types, unknown types: none; 11,111,052 target+S messages in parts = 11,111,052 decoded rows"
+  },
+  {
+   "name": "C4 session order",
+   "severity": "error",
+   "status": "PASS",
+   "n_checked": 1,
+   "n_failed": 0,
+   "note": "O 03:03:59.687760787; S 04:00:00.000181476; Q 09:30:00.000036157; M 16:00:00.000113132; E 20:00:00.000021363; C 20:05:00.000033998"
+  },
+  {
+   "name": "C4b session times",
+   "severity": "warn",
+   "status": "PASS",
+   "n_checked": 2,
+   "n_failed": 0,
+   "note": "S/Q and S/M must fall within their stated second"
+  },
+  {
+   "name": "C5 share conservation",
+   "severity": "error",
+   "status": "PASS",
+   "n_checked": 7,
+   "n_failed": 0,
+   "note": "added = exec+cancel+delete+replaced+live: AAPL 169,111,177=169,111,177; MSFT 116,204,051=116,204,051; QQQ 431,272,514=431,272,514; SPY 332,035,488=332,035,488; USO 1,394,346,974=1,394,346,974; UNG 64,560,350=64,560,350; GLD 81,160,863=81,160,863"
+  },
+  {
+   "name": "C6 referential integrity",
+   "severity": "error",
+   "status": "PASS",
+   "n_checked": 28,
+   "n_failed": 0,
+   "note": "other quarantine reasons: none"
+  },
+  {
+   "name": "C7 time order",
+   "severity": "error",
+   "status": "PASS",
+   "n_checked": 11111046,
+   "n_failed": 0,
+   "note": "per symbol, in seq order"
+  },
+  {
+   "name": "C8 crossed book (regular)",
+   "severity": "error",
+   "status": "PASS",
+   "n_checked": 6396328,
+   "n_failed": 0,
+   "note": "bbo rows checked; crossed (bid > ask) during the regular session"
+  },
+  {
+   "name": "C8b locked / crossed outside regular",
+   "severity": "warn",
+   "status": "PASS",
+   "n_checked": 7,
+   "n_failed": 0,
+   "note": "locked (bid == ask) and crossed-outside-regular top-of-book rows"
+  },
+  {
+   "name": "C9 closing cross vs official close",
+   "severity": "error",
+   "status": "PASS",
+   "n_checked": 3,
+   "n_failed": 0,
+   "note": "Nasdaq-listed: AAPL 1652500 vs 1652500 MATCH; MSFT 1063800 vs 1063800 MATCH; QQQ 1656800 vs 1656800 MATCH. REPORTED (Arca-listed, see reconciliation.md): SPY, USO, UNG, GLD"
+  },
+  {
+   "name": "C10 opening cross vs reference open",
+   "severity": "warn",
+   "status": "WARN",
+   "n_checked": 3,
+   "n_failed": 1,
+   "note": "AAPL 1632200 vs 1632500; MSFT 1046200 vs 1046200; QQQ 1634000 vs 1634000"
+  },
+  {
+   "name": "C11 gap minutes (regular hours)",
+   "severity": "warn",
+   "status": "PASS",
+   "n_checked": 2730,
+   "n_failed": 0,
+   "note": "390 regular-hours minutes per symbol"
+  },
+  {
+   "name": "C12 halts",
+   "severity": "warn",
+   "status": "PASS",
+   "n_checked": 7,
+   "n_failed": 0,
+   "note": "AAPL T at 03:08:34.618295747; GLD T at 03:08:34.981519141; MSFT T at 03:08:35.122207591; QQQ T at 03:08:35.201578985; SPY T at 03:08:35.253936551; UNG T at 03:08:35.295027332; USO T at 03:08:35.298860656"
+  },
+  {
+   "name": "C13 corrections",
+   "severity": "error",
+   "status": "PASS",
+   "n_checked": 0,
+   "n_failed": 0,
+   "note": "B messages for targets: 0 ({'AAPL': 0, 'MSFT': 0, 'QQQ': 0, 'SPY': 0, 'USO': 0, 'UNG': 0, 'GLD': 0}); file-wide B count (pass-1 manifest): 116. Printed vs corrected volume: AAPL 14,515,529/14,515,529; MSFT 13,347,965/13,347,965; QQQ 9,803,170/9,803,170; SPY 18,596,334/18,596,334; USO 2,758,565/2,758,565; UNG 268,396/268,396; GLD 2,196,491/2,196,491. Corrections are demonstrated by the test scenario (PLAN 4.3 step 9), not by this day's target data."
+  },
+  {
+   "name": "C14 volume share sanity",
+   "severity": "warn",
+   "status": "PASS",
+   "n_checked": 7,
+   "n_failed": 0,
+   "note": "Nasdaq printed / consolidated (unadj): AAPL 23.8%; MSFT 27.0%; QQQ 23.7%; SPY 20.1%; USO 13.4%; UNG 12.9%; GLD 18.1%. C15 FAILED, so the formula's no-double-count assumption (cross volume mirrored by printable-N C executions) is NOT confirmed on this file; see C15"
+  },
+  {
+   "name": "C15 cross volume consistency",
+   "severity": "error",
+   "status": "FAIL",
+   "n_checked": 6,
+   "n_failed": 6,
+   "note": "report-only (Arca-listed): GLD O OK; GLD C OK; SPY O OK; SPY C MISMATCH; UNG O OK; UNG C MISMATCH; USO O OK; USO C OK. Printable E/C/P shares at the cross timestamps (all crosses): 1"
+  }
+ ],
+ "reconciliation": [
+  {
+   "symbol": "AAPL",
+   "listing": "Nasdaq",
+   "cross_px_e4": 1652500,
+   "ref_close_unadj_e4": 1652500,
+   "diff_e4": 0,
+   "verdict": "MATCH",
+   "last_print_e4": 1652400,
+   "nasdaq_volume": 14515529,
+   "volume_unadj": 61109800
+  },
+  {
+   "symbol": "MSFT",
+   "listing": "Nasdaq",
+   "cross_px_e4": 1063800,
+   "ref_close_unadj_e4": 1063800,
+   "diff_e4": 0,
+   "verdict": "MATCH",
+   "last_print_e4": 1063800,
+   "nasdaq_volume": 13347965,
+   "volume_unadj": 49471900
+  },
+  {
+   "symbol": "QQQ",
+   "listing": "Nasdaq",
+   "cross_px_e4": 1656800,
+   "ref_close_unadj_e4": 1656800,
+   "diff_e4": 0,
+   "verdict": "MATCH",
+   "last_print_e4": 1658000,
+   "nasdaq_volume": 9803170,
+   "volume_unadj": 41346500
+  },
+  {
+   "symbol": "SPY",
+   "listing": "NYSE Arca",
+   "cross_px_e4": 2674400,
+   "ref_close_unadj_e4": 2675800,
+   "diff_e4": -1400,
+   "verdict": "REPORTED",
+   "last_print_e4": 2675900,
+   "nasdaq_volume": 18596334,
+   "volume_unadj": 92473700
+  },
+  {
+   "symbol": "USO",
+   "listing": "NYSE Arca",
+   "cross_px_e4": null,
+   "ref_close_unadj_e4": 114000,
+   "diff_e4": null,
+   "verdict": "REPORTED",
+   "last_print_e4": 114050,
+   "nasdaq_volume": 2758565,
+   "volume_unadj": 20660000
+  },
+  {
+   "symbol": "UNG",
+   "listing": "NYSE Arca",
+   "cross_px_e4": 255500,
+   "ref_close_unadj_e4": 255600,
+   "diff_e4": -100,
+   "verdict": "REPORTED",
+   "last_print_e4": 255500,
+   "nasdaq_volume": 268396,
+   "volume_unadj": 2085000
+  },
+  {
+   "symbol": "GLD",
+   "listing": "NYSE Arca",
+   "cross_px_e4": null,
+   "ref_close_unadj_e4": 1246900,
+   "diff_e4": null,
+   "verdict": "REPORTED",
+   "last_print_e4": 1246500,
+   "nasdaq_volume": 2196491,
+   "volume_unadj": 12104000
+  }
+ ],
+ "window": "full day (pass 1 to end of file; book over all 15 parts)"
+}

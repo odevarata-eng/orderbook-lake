@@ -121,3 +121,19 @@ evidence.
   `DUPLICATE_MATCH_NUMBER` anomaly. Volume counts the printable leg only (no double count).
 - Every target, including the 4 Arca-listed ETFs, has exactly one Nasdaq `Q` opening (`O`) and
   one closing (`C`) cross on this day.
+
+### Crosses, reconciliation and checks (`obl check`, 2026-12-19)
+
+- Q crosses: every target has exactly one `O` and one `C` Q message. Nasdaq-listed closes:
+  AAPL 2,340,937 sh @ 165.25, MSFT 2,606,642 @ 106.38, QQQ 570,261 @ 165.68 - each equal to
+  the reference unadjusted close (MATCH). Opens: MSFT 104.62, QQQ 163.40 match; AAPL 163.22 vs
+  reference open 163.25 (-300 e4). Arca-listed: all `O` crosses 0 shares @ 0; closes SPY 500 @
+  267.44, UNG 200 @ 25.55, USO and GLD 0 shares @ 0.
+- **No printable-N `C` executions accompany the Nasdaq-listed crosses** (0 shares at the Q ts
+  and within +/-1 s); no printable E/C/P executions at the cross ts either. Resting orders
+  leave the book via `D` around the cross (AAPL close: 41,208 deletes / 5,154,993 shares
+  within +/-1 s). C15 as specified therefore FAILS on this file.
+- Closing NOII (cross type C) for the Nasdaq-listed targets starts at 15:55:00 ET (first
+  message at or after 15:50 is 15:55:00.x); 300 per symbol 15:50-16:00.
+- 0 B messages for the targets (file-wide 116). 0 locked / crossed top-of-book rows. 0 gap
+  minutes in regular hours for all 7 symbols. All H states `T` (03:08 ET).
