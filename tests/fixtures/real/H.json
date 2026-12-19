@@ -1,0 +1,11 @@
+{
+ "msg_type": "H",
+ "reason": "",
+ "reserved": "",
+ "stock": "AAPL",
+ "stock_locate": 14,
+ "tracking": 0,
+ "trading_state": "T",
+ "ts_ns": 1548835714618295747,
+ "ts_since_midnight_ns": 11314618295747
+}

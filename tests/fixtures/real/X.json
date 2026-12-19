@@ -1,0 +1,9 @@
+{
+ "cancelled_shares": 1200,
+ "msg_type": "X",
+ "order_ref": 73384,
+ "stock_locate": 7291,
+ "tracking": 0,
+ "ts_ns": 1548838819465960906,
+ "ts_since_midnight_ns": 14419465960906
+}

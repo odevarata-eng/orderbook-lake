@@ -1,0 +1,13 @@
+{
+ "attribution": "NITE",
+ "msg_type": "F",
+ "order_ref": 1099511627783,
+ "price_e4": 2675800,
+ "shares": 250,
+ "side": "S",
+ "stock": "SPY",
+ "stock_locate": 13,
+ "tracking": 1,
+ "ts_ns": 1548858600000001000,
+ "ts_since_midnight_ns": 34200000001000
+}

@@ -1,0 +1,8 @@
+{
+ "msg_type": "D",
+ "order_ref": 3,
+ "stock_locate": 13,
+ "tracking": 5,
+ "ts_ns": 1548858600000005000,
+ "ts_since_midnight_ns": 34200000005000
+}

@@ -1,0 +1,12 @@
+{
+ "cross_price_e4": 1652500,
+ "cross_type": "C",
+ "match_number": 10,
+ "msg_type": "Q",
+ "shares": 1234567,
+ "stock": "AAPL",
+ "stock_locate": 13,
+ "tracking": 8,
+ "ts_ns": 1548882000000000000,
+ "ts_since_midnight_ns": 57600000000000
+}

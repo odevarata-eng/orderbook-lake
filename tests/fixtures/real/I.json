@@ -1,0 +1,16 @@
+{
+ "cross_type": "O",
+ "current_ref_price_e4": 0,
+ "far_price_e4": 0,
+ "imbalance_direction": "O",
+ "imbalance_shares": 0,
+ "msg_type": "I",
+ "near_price_e4": 0,
+ "paired_shares": 0,
+ "price_variation_indicator": "",
+ "stock": "USO",
+ "stock_locate": 8051,
+ "tracking": 0,
+ "ts_ns": 1548858480037193564,
+ "ts_since_midnight_ns": 34080037193564
+}

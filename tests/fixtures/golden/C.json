@@ -1,0 +1,12 @@
+{
+ "executed_shares": 50,
+ "execution_price_e4": 1652900,
+ "match_number": 8,
+ "msg_type": "C",
+ "order_ref": 2,
+ "printable": "N",
+ "stock_locate": 13,
+ "tracking": 3,
+ "ts_ns": 1548858600000003000,
+ "ts_since_midnight_ns": 34200000003000
+}

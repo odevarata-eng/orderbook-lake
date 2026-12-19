@@ -72,3 +72,36 @@ evidence.
 - Memory at start: `free -m` total 7,997 MB, available ~500-620 MB, swap ~470-510 of 1,023 MB
   used; visible processes hold < 0.6 GB, the rest is outside this view. The P6b ">= 2 GB
   available" precondition is NOT met, so the book always runs one symbol at a time.
+
+### Probe (probe 2026-12-19, first 10,000,000 messages)
+
+- Counts per type: `{"A": 3666936, "C": 1, "D": 3545789, "E": 42671, "F": 245915, "H": 8716, "I": 749118, "L": 193722, "P": 13021, "R": 8714, "S": 2, "U": 449014, "V": 1, "X": 1067667, "Y": 8713}`.
+- S events seen: `O` seq 0 at 03:03:59.687760787 ET; `S` seq 219799 at 04:00:00.000181476 ET.
+- 8,714 R messages. Target R facts (locate, market category, round lot, ETP flag):
+  - AAPL: locate 14, category `Q`, round lot 100, ETP flag `N`, R at seq 14
+  - MSFT: locate 5217, category `Q`, round lot 100, ETP flag `N`, R at seq 5225
+  - QQQ: locate 6449, category `G`, round lot 100, ETP flag `Y`, R at seq 6459
+  - SPY: locate 7291, category `P`, round lot 100, ETP flag `Y`, R at seq 7301
+  - USO: locate 8051, category `P`, round lot 100, ETP flag `Y`, R at seq 8061
+  - UNG: locate 7984, category `P`, round lot 100, ETP flag `Y`, R at seq 7994
+  - GLD: locate 3334, category `P`, round lot 100, ETP flag `Y`, R at seq 3342
+- Every target's R is the first message carrying its locate: {'AAPL': True, 'GLD': True, 'MSFT': True, 'QQQ': True, 'SPY': True, 'UNG': True, 'USO': True}.
+- P messages: 13,021; side values {'B': 13021}; order_ref == 0 in 13,021.
+- Q messages: cross types {}; shares == 0 in 0.
+- Timestamp monotonicity violations (all symbols): 0.
+- Average bytes per message incl. prefix: 31.461 -> est. 357,456,297 messages in the file.
+- Target + S share of messages: 2.48%.
+- Rates: (a) framing 3,763,830 msg/s; (b) framing+count+filter 1,966,059 msg/s; (c) target decode 198,875 msg/s. Projected pass 1: 3.0 min.
+
+### Pass 1 (full file, `obl parse`, 2026-12-19)
+
+- 368,366,634 messages framed; bytes framed 11,245,883,092 == `itch.bin` size; last message S/C.
+- All-symbol counts: A 162,970,455; D 158,273,361; U 27,222,746; E 8,096,995; X 4,669,874;
+  I 3,684,511; F 1,725,898; P 1,326,184; L 193,769; C 158,886; Q 17,430; Y 8,821; H 8,805;
+  R 8,714; B 116; J 62; S 6; V 1. No unknown type bytes.
+- Target locates: AAPL 14, MSFT 5217, QQQ 6449, SPY 7291, USO 8051, UNG 7984, GLD 3334.
+- 15 parts (25M full-file messages each); target + S messages kept: see part markers / manifest.
+- Wall time 209 s, 1.76M msgs/s, peak RSS 271 MB (64 MiB blocks).
+- **P order refs are ALL zero** in this file's first 10M messages (13,021 of 13,021), contrary to
+  the plan's expectation that Jan 2019 refs were populated. trades.order_ref is null for hidden.
+- **P side is always `B`** (13,021 of 13,021 in the probe) -> hidden-trade aggressor = `unknown`.

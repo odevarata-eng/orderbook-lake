@@ -1,0 +1,12 @@
+{
+ "msg_type": "A",
+ "order_ref": 92,
+ "price_e4": 2645700,
+ "shares": 500,
+ "side": "S",
+ "stock": "SPY",
+ "stock_locate": 7291,
+ "tracking": 0,
+ "ts_ns": 1548838800002037252,
+ "ts_since_midnight_ns": 14400002037252
+}

@@ -1,0 +1,13 @@
+{
+ "attribution": "MZHO",
+ "msg_type": "F",
+ "order_ref": 3217489,
+ "price_e4": 100,
+ "shares": 100,
+ "side": "B",
+ "stock": "AAPL",
+ "stock_locate": 14,
+ "tracking": 0,
+ "ts_ns": 1548849600117371641,
+ "ts_since_midnight_ns": 25200117371641
+}

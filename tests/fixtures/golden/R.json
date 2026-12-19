@@ -1,0 +1,21 @@
+{
+ "authenticity": "P",
+ "etp_flag": "N",
+ "etp_leverage_factor": 0,
+ "financial_status": "N",
+ "inverse_indicator": "",
+ "ipo_flag": "",
+ "issue_classification": "C",
+ "issue_subtype": "Z",
+ "luld_ref_price_tier": "1",
+ "market_category": "Q",
+ "msg_type": "R",
+ "round_lot_size": 100,
+ "round_lots_only": "N",
+ "short_sale_threshold": "N",
+ "stock": "AAPL",
+ "stock_locate": 13,
+ "tracking": 0,
+ "ts_ns": 1548835200000000005,
+ "ts_since_midnight_ns": 10800000000005
+}

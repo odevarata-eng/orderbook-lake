@@ -1,0 +1,8 @@
+{
+ "event_code": "Q",
+ "msg_type": "S",
+ "stock_locate": 0,
+ "tracking": 0,
+ "ts_ns": 1548858600000000123,
+ "ts_since_midnight_ns": 34200000000123
+}

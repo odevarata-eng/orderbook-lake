@@ -1,0 +1,13 @@
+{
+ "match_number": 9,
+ "msg_type": "P",
+ "order_ref": 0,
+ "price_e4": 1652800,
+ "shares": 300,
+ "side": "B",
+ "stock": "AAPL",
+ "stock_locate": 13,
+ "tracking": 7,
+ "ts_ns": 1548858600000007000,
+ "ts_since_midnight_ns": 34200000007000
+}

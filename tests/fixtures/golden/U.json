@@ -1,0 +1,11 @@
+{
+ "msg_type": "U",
+ "new_order_ref": 3,
+ "original_order_ref": 1,
+ "price_e4": 1652600,
+ "shares": 80,
+ "stock_locate": 13,
+ "tracking": 6,
+ "ts_ns": 1548858600000006000,
+ "ts_since_midnight_ns": 34200000006000
+}

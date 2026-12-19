@@ -1,0 +1,13 @@
+{
+ "match_number": 17432,
+ "msg_type": "P",
+ "order_ref": 0,
+ "price_e4": 2644000,
+ "shares": 200,
+ "side": "B",
+ "stock": "SPY",
+ "stock_locate": 7291,
+ "tracking": 2,
+ "ts_ns": 1548838804669286712,
+ "ts_since_midnight_ns": 14404669286712
+}

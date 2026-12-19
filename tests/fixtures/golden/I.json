@@ -1,0 +1,16 @@
+{
+ "cross_type": "C",
+ "current_ref_price_e4": 1652500,
+ "far_price_e4": 1650000,
+ "imbalance_direction": "B",
+ "imbalance_shares": 12345,
+ "msg_type": "I",
+ "near_price_e4": 1652000,
+ "paired_shares": 500000,
+ "price_variation_indicator": "1",
+ "stock": "AAPL",
+ "stock_locate": 13,
+ "tracking": 10,
+ "ts_ns": 1548881400000000000,
+ "ts_since_midnight_ns": 57000000000000
+}

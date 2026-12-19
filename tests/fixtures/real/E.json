@@ -1,0 +1,10 @@
+{
+ "executed_shares": 2,
+ "match_number": 17423,
+ "msg_type": "E",
+ "order_ref": 42165,
+ "stock_locate": 14,
+ "tracking": 2,
+ "ts_ns": 1548838800168239999,
+ "ts_since_midnight_ns": 14400168239999
+}
