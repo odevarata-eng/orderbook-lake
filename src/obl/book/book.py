@@ -61,6 +61,7 @@ class ListSink:
         self.trade_rows: list[dict] = []
         self.anomaly_rows: list[dict] = []
         self.bbo_rows: list[dict] = []
+        self.bbo_roundlot_rows: list[dict] = []
 
     def mbo(self, seq, ts, action, ref, side, px, delta, remaining, match, printable):
         self.mbo_rows.append(
@@ -107,6 +108,11 @@ class ListSink:
             dict(seq=seq, ts=ts, msg_type=msg_type, order_ref=ref, reason=reason, detail=detail)
         )
 
+    def bbo_roundlot(self, *args):
+        before = len(self.bbo_rows)
+        self.bbo(*args)
+        self.bbo_roundlot_rows.append(self.bbo_rows.pop(before))
+
     def bbo(self, seq, ts, bpx, bsz, bn, apx, asz, an, locked, crossed, session):
         self.bbo_rows.append(
             dict(
@@ -126,7 +132,9 @@ class ListSink:
 
 
 class OrderBook:
-    def __init__(self, symbol: str, sink, *, p_side_always_b: bool = True) -> None:
+    def __init__(
+        self, symbol: str, sink, *, p_side_always_b: bool = True, roundlot_bbo: bool = True
+    ) -> None:
         self.symbol = symbol
         self.sink = sink
         self.p_side_always_b = p_side_always_b
@@ -162,6 +170,12 @@ class OrderBook:
         self.trade_shares: dict[int, int] = {}  # match -> printed shares (for broken volume)
         self.anomaly_counts: dict[str, int] = {}
         self._top = (0, 0, 0, 0)
+        # B2: round-lot top of book (levels whose aggregate shares >= round_lot)
+        self.round_lot = 100
+        self.roundlot_bbo = roundlot_bbo
+        self._rbh: list[int] = []
+        self._rah: list[int] = []
+        self._rtop = (0, 0, 0, 0)
 
     # ------------------------------------------------------------------ helpers
     def best_bid(self) -> int:
@@ -186,12 +200,18 @@ class OrderBook:
     def _level_add(self, side, px, sh):
         lv = self.bids if side == "B" else self.asks
         level = lv.get(px)
+        key = -px if side == "B" else px
         if level is None:
             lv[px] = [sh, 1]
-            heapq.heappush(self._bh if side == "B" else self._ah, -px if side == "B" else px)
+            heapq.heappush(self._bh if side == "B" else self._ah, key)
+            before = 0
         else:
+            before = level[0]
             level[0] += sh
             level[1] += 1
+        # round-lot heap (B2): push when the level's aggregate crosses up to >= round lot
+        if before < self.round_lot <= before + sh:
+            heapq.heappush(self._rbh if side == "B" else self._rah, key)
 
     def _level_reduce(self, side, px, sh, remove_order):
         lv = self.bids if side == "B" else self.asks
@@ -201,6 +221,18 @@ class OrderBook:
             level[1] -= 1
         if level[1] == 0:
             del lv[px]
+
+    def best_rl_bid(self) -> int:
+        h, lv, rl = self._rbh, self.bids, self.round_lot
+        while h and (-h[0] not in lv or lv[-h[0]][0] < rl):
+            heapq.heappop(h)
+        return -h[0] if h else 0
+
+    def best_rl_ask(self) -> int:
+        h, lv, rl = self._rah, self.asks, self.round_lot
+        while h and (h[0] not in lv or lv[h[0]][0] < rl):
+            heapq.heappop(h)
+        return h[0] if h else 0
 
     def _time(self, seq, ts, t):
         if ts < self.last_ts:
@@ -386,6 +418,8 @@ class OrderBook:
 
     # ------------------------------------------------------------------ top of book
     def _after(self, seq, ts):
+        if self.roundlot_bbo:
+            self._after_roundlot(seq, ts)
         bp = self.best_bid()
         ap = self.best_ask()
         bl = self.bids.get(bp)
@@ -417,6 +451,31 @@ class OrderBook:
             al[1] if al else 0,
             locked,
             crossed,
+            self.session,
+        )
+
+    def _after_roundlot(self, seq, ts):
+        bp = self.best_rl_bid()
+        ap = self.best_rl_ask()
+        bl = self.bids.get(bp)
+        al = self.asks.get(ap)
+        bs = bl[0] if bl else 0
+        as_ = al[0] if al else 0
+        top = (bp, bs, ap, as_)
+        if top == self._rtop:
+            return
+        self._rtop = top
+        self.sink.bbo_roundlot(
+            seq,
+            ts,
+            bp or None,
+            bs,
+            bl[1] if bl else 0,
+            ap or None,
+            as_,
+            al[1] if al else 0,
+            bool(bp and ap and bp == ap),
+            bool(bp and ap and bp > ap),
             self.session,
         )
 

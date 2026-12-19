@@ -56,6 +56,7 @@ TRADES_SCHEMA = {
     "session": pl.String,
     "broken": pl.Boolean,
     "broken_ts_ns": pl.Int64,
+    "odd_lot": pl.Boolean,
     "ingested_at_ns": pl.Int64,
 }
 BBO_SCHEMA = {
@@ -83,7 +84,7 @@ ANOM_SCHEMA = {
     "reason": pl.String,
     "detail": pl.String,
 }
-TABLES = ("mbo_events", "trades", "bbo")
+TABLES = ("mbo_events", "trades", "bbo", "bbo_roundlot")
 NULL = -(2**63)
 _SIDE = {"B": 1, "S": 2}
 _AGGR = {"B": 1, "S": 2, "unknown": 3, None: 0}
@@ -118,6 +119,7 @@ class ColumnSink:
         self.file_no = {t: 0 for t in (*TABLES, "book_anomalies")}
         self.rows = {t: 0 for t in (*TABLES, "book_anomalies")}
         self.broken_map: dict[int, int] = {}
+        self.round_lot = 100
         self._new()
 
     def _new(self):
@@ -138,13 +140,16 @@ class ColumnSink:
                 strict=True,
             )
         }
-        self.b = {
-            k: array(c)
-            for k, c in zip(
-                ("seq", "ts", "bp", "bs", "bn", "ap", "as", "an", "lk", "cr", "sess"),
-                (q, q, q, q, q, q, q, q, b, b, b),
-                strict=True,
-            )
+        self.bb = {
+            name: {
+                k: array(c)
+                for k, c in zip(
+                    ("seq", "ts", "bp", "bs", "bn", "ap", "as", "an", "lk", "cr", "sess"),
+                    (q, q, q, q, q, q, q, q, b, b, b),
+                    strict=True,
+                )
+            }
+            for name in ("bbo", "bbo_roundlot")
         }
         self.a: list[tuple] = []
 
@@ -188,7 +193,13 @@ class ColumnSink:
             self._flush_anom()
 
     def bbo(self, seq, ts, bpx, bsz, bn, apx, asz, an, locked, crossed, session):
-        b = self.b
+        self._bbo_row("bbo", seq, ts, bpx, bsz, bn, apx, asz, an, locked, crossed, session)
+
+    def bbo_roundlot(self, seq, ts, bpx, bsz, bn, apx, asz, an, locked, crossed, session):
+        self._bbo_row("bbo_roundlot", seq, ts, bpx, bsz, bn, apx, asz, an, locked, crossed, session)
+
+    def _bbo_row(self, name, seq, ts, bpx, bsz, bn, apx, asz, an, locked, crossed, session):
+        b = self.bb[name]
         b["seq"].append(seq)
         b["ts"].append(ts)
         b["bp"].append(NULL if bpx is None else bpx)
@@ -201,7 +212,7 @@ class ColumnSink:
         b["cr"].append(int(crossed))
         b["sess"].append(session)
         if len(b["seq"]) >= self.flush_rows:
-            self._flush_bbo()
+            self._flush_bbo(name)
 
     # flushing --------------------------------------------------------------------
     def _path(self, table: str) -> Path:
@@ -265,6 +276,8 @@ class ColumnSink:
                 "session": _codes_to_str(g("sess"), dict(enumerate(SESSIONS))),
                 "broken": [False] * n,
                 "broken_ts_ns": pl.Series([None] * n, dtype=pl.Int64),
+                # crosses (trade-type codes >= 3) have no odd-lot status
+                "odd_lot": pl.Series(g("sh") < self.round_lot).set(pl.Series(g("tt") >= 3), None),
                 "ingested_at_ns": pl.Series([self.ingested] * n, dtype=pl.Int64),
             }
         )
@@ -272,8 +285,8 @@ class ColumnSink:
         for k in t:
             t[k] = array(t[k].typecode)
 
-    def _flush_bbo(self):
-        b = self.b
+    def _flush_bbo(self, name="bbo"):
+        b = self.bb[name]
         n = len(b["seq"])
         if not n:
             return
@@ -296,7 +309,7 @@ class ColumnSink:
                 "ingested_at_ns": pl.Series([self.ingested] * n, dtype=pl.Int64),
             }
         ).with_columns((pl.col("ask_px_e4") - pl.col("bid_px_e4")).alias("spread_e4"))
-        self._write("bbo", df, BBO_SCHEMA)
+        self._write(name, df, BBO_SCHEMA)
         for k in b:
             b[k] = array(b[k].typecode)
 
@@ -321,7 +334,8 @@ class ColumnSink:
     def close(self):
         self._flush_mbo()
         self._flush_trades()
-        self._flush_bbo()
+        self._flush_bbo("bbo")
+        self._flush_bbo("bbo_roundlot")
         self._flush_anom()
         if self.broken_map:
             self._apply_broken()
@@ -423,6 +437,12 @@ def replay(paths, locate: int, book: OrderBook, *, sample_every: int = 100_000, 
             elif t == 66:  # B
                 (match,) = _Dd.unpack_from(data, b)
                 book.broken_trade(seq, ts, match)
+            elif t == 82:  # R: round lot size (B2) - read from the file, never assumed
+                rl = int.from_bytes(data[b + 10 : b + 14], "big")
+                book.round_lot = rl
+                if hasattr(book.sink, "round_lot"):
+                    book.sink.round_lot = rl
+                stats["round_lot"] = rl
             elif t == 72:  # H
                 _stk, state, _r, reason = _H.unpack_from(data, b)
                 halts.append((seq, ts, state.decode(), reason.decode().strip()))
@@ -480,12 +500,22 @@ def run_symbol(cfg, symbol: str, locate: int, paths, out_dir: Path, *, log=print
     cons = book.conservation()
     trades_by_type: dict[str, int] = {}
     vol_by_type: dict[str, int] = {}
+    odd_lot: dict = {}
     tdir = out_dir / "final" / "trades" / f"symbol={symbol}"
     if any(tdir.glob("part-*.parquet")):
         tdf = pl.read_parquet(sorted(tdir.glob("part-*.parquet")))
         g = tdf.group_by("trade_type").agg(pl.len().alias("n"), pl.col("shares").sum().alias("sh"))
         trades_by_type = dict(zip(g["trade_type"], g["n"], strict=True))
         vol_by_type = dict(zip(g["trade_type"], g["sh"], strict=True))
+        pt = tdf.filter(pl.col("printable") & pl.col("odd_lot").is_not_null())
+        if pt.height:
+            odd = pt.filter(pl.col("odd_lot"))
+            odd_lot = {
+                "printed_trades": pt.height,
+                "odd_lot_trades": odd.height,
+                "share_by_count_pct": round(100 * odd.height / pt.height, 2),
+                "share_by_volume_pct": round(100 * odd["shares"].sum() / pt["shares"].sum(), 2),
+            }
         del tdf
     n_book = sum(stats["msg_counts"].get(t, 0) for t in "AFECXDU")
     out = {
@@ -516,6 +546,8 @@ def run_symbol(cfg, symbol: str, locate: int, paths, out_dir: Path, *, log=print
         "s_events": stats.get("s_events", []),
         "broken_matches": len(sink.broken_map),
         "paired_match_legs": book.paired_match_legs,
+        "round_lot": stats.get("round_lot"),
+        "odd_lot": odd_lot,
         "wall_s": round(el, 1),
         "rate_msgs_per_s": round(book.n_messages / el) if el else None,
         "peak_rss_mb": round(peak_rss_mb()),
@@ -526,7 +558,9 @@ def run_symbol(cfg, symbol: str, locate: int, paths, out_dir: Path, *, log=print
         f"{book.anomaly_counts or 0}, live orders at end {len(book.orders):,}, conservation "
         f"{'OK' if cons['identity_ok'] and cons['requested_identity_ok'] else 'FAIL'}, max level "
         f"drift {stats['max_level_drift']} over {stats['level_samples']} samples, "
-        f"{el:.1f}s ({out['rate_msgs_per_s']:,} msg/s), peak RSS {peak_rss_mb():.0f} MB"
+        f"{el:.1f}s ({out['rate_msgs_per_s']:,} msg/s), peak RSS {peak_rss_mb():.0f} MB; "
+        f"odd lots (round lot {stats.get('round_lot')}): {odd_lot.get('share_by_count_pct')}% "
+        f"of printed non-cross trades by count, {odd_lot.get('share_by_volume_pct')}% by volume"
     )
     return out
 
