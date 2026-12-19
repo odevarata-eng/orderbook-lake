@@ -5,7 +5,7 @@
 - Trading date: 2019-01-30 (America/New_York)
 - Targets: AAPL, MSFT, QQQ, SPY, USO, UNG, GLD
 - Window: full day (pass 1 to end of file; book over all 15 parts)
-- Run: 2026-12-19 17:23:30Z (`obl check`)
+- Run: 2026-12-19 17:27:45Z (`obl check`)
 
 ## Checks C1-C15
 

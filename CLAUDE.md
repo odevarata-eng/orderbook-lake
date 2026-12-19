@@ -137,3 +137,10 @@ evidence.
   message at or after 15:50 is 15:55:00.x); 300 per symbol 15:50-16:00.
 - 0 B messages for the targets (file-wide 116). 0 locked / crossed top-of-book rows. 0 gap
   minutes in regular hours for all 7 symbols. All H states `T` (03:08 ET).
+
+### Day 2 (P1b, stretch only)
+
+- `12302019` was in the directory listing and is used as day 2: `data/12302019.NASDAQ_ITCH50.gz`
+  is 3,524,013,057 bytes (= server Content-Length), sha256
+  `ef03df46a27e6bda4dead017f84c2e3979df7211f02c7868b51d53fceb99c689`; `gzip -t` OK. Not
+  decompressed or processed in this build.
