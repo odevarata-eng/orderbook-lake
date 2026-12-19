@@ -105,3 +105,19 @@ evidence.
 - **P order refs are ALL zero** in this file's first 10M messages (13,021 of 13,021), contrary to
   the plan's expectation that Jan 2019 refs were populated. trades.order_ref is null for hidden.
 - **P side is always `B`** (13,021 of 13,021 in the probe) -> hidden-trade aggressor = `unknown`.
+- Book rate (d) book: 106,545 msg/s over 834,219 target messages of part 0 (all 7 symbols, incl. Parquet writes), peak RSS 218 MB; target messages in 15 parts (manifest complete): 11,111,052 -> projected full-day book 1.7 min (obl probe --book, 2026-12-19).
+
+### Book on the full day (`obl book`, per symbol, 2026-12-19)
+
+- Decode of the 15 parts: 11,111,052 target + S rows (A 5,097,193; D 4,814,334; U 747,104;
+  E 359,628; P 36,574; X 33,167; F 11,057; C 8,740; I 2,942; L 272; Q 14; H 7; R 7; Y 7; S 6).
+- All 7 symbols: conservation exact, level drift 0, 0 UNKNOWN_ORDER_REF / DUPLICATE_ORDER_REF /
+  OVER_EXECUTION / OVER_CANCEL / CROSSED_BOOK, 0 live orders at end of day.
+- **Invariant 12 refined by the data.** Match numbers are NOT unique across E/C/P/Q: 105 target
+  match numbers (SPY 69, QQQ 25, MSFT 11) appear twice, every time as a printable-N `C` leg
+  immediately followed (seq + 1) by a printable `E` (104) or `P` (1) leg with the same ts,
+  price and shares - one execution between two orders, reported once per side, printed once.
+  The book accepts exactly that shape (`paired_match_legs`); any other repeat stays a
+  `DUPLICATE_MATCH_NUMBER` anomaly. Volume counts the printable leg only (no double count).
+- Every target, including the 4 Arca-listed ETFs, has exactly one Nasdaq `Q` opening (`O`) and
+  one closing (`C`) cross on this day.

@@ -178,7 +178,7 @@ def _type_dir(t: str) -> str:
 def decode_parts(cfg, *, log=print) -> dict[str, int]:
     """Decode every finished pass-1 part into data/clean/itch_messages/date=/msg_type=/."""
     from lakekit.quality import assert_schema
-    from lakekit.storage import is_done, partition_path, write_parquet
+    from lakekit.storage import is_done, partition_path, write_parquet, write_raw_json
     from obl.itch.split import load_locates, part_paths
     from obl.util import peak_rss_mb
 
@@ -189,27 +189,19 @@ def decode_parts(cfg, *, log=print) -> dict[str, int]:
     t0 = time.time()
     for part in part_paths(cfg):
         name = part.stem  # part-00000
-        probe_path = partition_path(
-            cfg.root,
-            "clean",
-            "itch_messages",
-            filename=f"{name}.parquet",
-            date=cfg.date,
-            msg_type="S",
+        done_path = partition_path(
+            cfg.root, "clean", "itch_decode_runs", filename=f"{name}.json", date=cfg.date
         )
-        if is_done(probe_path):
-            continue  # S is in every part, so its marker marks the whole part done
+        if is_done(done_path):
+            continue
         ingested = time.time_ns()
-        s_frame = None
+        part_rows: dict[str, int] = {}
         for t, df in decode_part_frames(part, midnight, locs):
             if not t.startswith("unknown"):
                 sch = frame_schema(MESSAGE_SPECS[t])
                 df = df.with_columns(pl.lit(ingested, dtype=pl.Int64).alias("ingested_at_ns"))
                 df = df.select(list(sch))
                 assert_schema(df, sch)
-            if t == "S":
-                s_frame = df  # written last: its marker means "this part is fully decoded"
-                continue
             p = partition_path(
                 cfg.root,
                 "clean",
@@ -219,11 +211,10 @@ def decode_parts(cfg, *, log=print) -> dict[str, int]:
                 msg_type=_type_dir(t),
             )
             write_parquet(df, p, sort_by="seq", overwrite=True, ingested_at_ns=ingested)
+            part_rows[t] = df.height
             rows[t] = rows.get(t, 0) + df.height
-        if s_frame is None:
-            raise ValueError(f"{part}: no S message (pass 1 always keeps S)")
-        write_parquet(s_frame, probe_path, sort_by="seq", overwrite=True, ingested_at_ns=ingested)
-        rows["S"] = rows.get("S", 0) + s_frame.height
+        # written last: this marker is what makes the part count as decoded
+        write_raw_json(part_rows, done_path, overwrite=True, ingested_at_ns=ingested)
         written += 1
         log(f"decode: {name} done ({time.time() - t0:.1f}s, peak RSS {peak_rss_mb():.0f} MB)")
     log(f"decode: {written} part(s) decoded; rows {rows}; peak RSS {peak_rss_mb():.0f} MB")
