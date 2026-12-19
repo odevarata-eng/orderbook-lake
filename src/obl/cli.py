@@ -37,7 +37,10 @@ def build_parser() -> argparse.ArgumentParser:
     book.add_argument("--parts", default=None, help="Partial range 0-K (writes scratch/ only).")
     book.add_argument("--symbols", default=None, help="Comma-separated subset of targets.")
 
-    sub.add_parser("reference", parents=[common], help="Reference closes -> clean/reference_daily.")
+    ref = sub.add_parser(
+        "reference", parents=[common], help="Reference closes -> clean/reference_daily."
+    )
+    ref.add_argument("--force", action="store_true", help="Rebuild even if done.")
     chk = sub.add_parser("check", parents=[common], help="C1..C15 -> reports (exit 1 on errors).")
     chk.add_argument("--reports", default="reports")
     rep = sub.add_parser("report", parents=[common], help="Alias of check that always exits 0.")
@@ -82,7 +85,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if cmd == "reference":
         from obl.reference import run_reference
 
-        return run_reference(cfg)
+        return run_reference(cfg, force=args.force)
     if cmd in ("check", "report"):
         from obl.report import run_check
 

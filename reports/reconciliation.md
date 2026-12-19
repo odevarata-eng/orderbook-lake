@@ -1,6 +1,6 @@
 # Reconciliation: Nasdaq ITCH 2019-01-30 vs reference daily bars
 
-Generated 2026-12-19 17:18:11Z by `obl check`. Reference: Yahoo chart API (the yfinance endpoint), split-adjusted close/open/volume unadjusted with split factors read from the same API (`clean/reference_daily`). Prices in $ (exact e4 / 10,000).
+Generated 2026-12-19 17:23:31Z by `obl check`. Reference: Yahoo chart API (the yfinance endpoint), split-adjusted close/open/volume unadjusted with split factors read from the same API (`clean/reference_daily`). Prices in $ (exact e4 / 10,000).
 
 ## Closing cross (C9) and volume share (C14)
 

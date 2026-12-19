@@ -577,6 +577,14 @@ def run_book(cfg, *, parts: str | None = None, symbols=None, log=print) -> int:
 
         locs = read_marker(all_parts[-1])["locates"]
     syms = symbols or tuple(cfg.targets)
+    # book state carries across parts: only a contiguous prefix 0..k is usable
+    idx = [int(p.stem.split("-")[1]) for p in all_parts]
+    k = next((i for i, x in enumerate(idx) if x != i), len(idx))
+    if k < len(all_parts):
+        log(f"book: part {k:05d} is missing; only parts 0-{k - 1} are contiguous")
+        all_parts = all_parts[:k]
+        if not all_parts:
+            return 1
     complete = manifest is not None and manifest.get("n_parts") == len(all_parts)
     if parts is None and not complete:
         k = len(all_parts) - 1

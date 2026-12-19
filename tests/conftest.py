@@ -29,6 +29,18 @@ def make_lake(tmp_path, data=None, *, split=True, **kw):
     return cfg
 
 
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    """Tests never touch the network: any socket connect fails immediately."""
+    import socket
+
+    def refuse(*_a, **_k):
+        raise OSError("network access is disabled in tests")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+
+
 @pytest.fixture
 def lake(tmp_path):
     return make_lake(tmp_path)
@@ -65,7 +77,7 @@ def write_reference(cfg, rows):
     write_parquet(pl.DataFrame(recs, schema=REF_SCHEMA), p, overwrite=True)
 
 
-def make_full_lake(tmp_path, data=None, *, ref=None, **kw):
+def make_full_lake(tmp_path, data=None, *, ref=None, inject=None, **kw):
     """Synthetic lake through split -> decode -> book -> reference, with the source-file
     evidence (gz, sha256, decompress log, size file) that C1/C2 read."""
     import gzip
@@ -85,6 +97,8 @@ def make_full_lake(tmp_path, data=None, *, ref=None, **kw):
     logs.mkdir(parents=True, exist_ok=True)
     (logs / "decompress.log").write_text("DECOMPRESS_OK\n")
     quiet = dict(log=lambda *_: None)
+    if inject is not None:
+        inject(cfg)  # fault injection between pass 1 and decode (B4)
     decode_parts(cfg, **quiet)
     run_book(cfg, **quiet)
     write_reference(cfg, ref or {"AAPL": (1652500, 1652400, 2000), "SPY": (2675800, 2675000, 5000)})

@@ -80,7 +80,7 @@ def reconciliation_md(ctx: C.Ctx, auction_res: dict) -> tuple[str, list[dict]]:
         lines.append(
             f"| {sym} | {r['listing']} ({r['category']}) | {r['q_all']} | {cross_txt} | {lp_txt} "
             f"| {_fmt_px(r['ref_px_e4'])} | {r['split_factor']} | {diff_txt} | {pct_txt} | "
-            f"{vol:,} | {vu:,} | {share} | "
+            f"{vol:,} | {f'{vu:,}' if vu is not None else '-'} | {share} | "
             f"{c15['result'] + ' (' + str(c15['c_n_shares_at_ts']) + ' vs ' + str(c15['q_shares']) + ')' if c15 else '-'} "  # noqa: E501
             f"| **{r['verdict']}** |"
         )

@@ -128,7 +128,20 @@ def _fetch_if_missing(raw: Path, sym: str) -> None:
             path.write_text(json.dumps(c.get_json("", params)))
 
 
-def run_reference(cfg, *, raw_dir: str | Path | None = None, log=print) -> int:
+def reference_path(cfg) -> Path:
+    return partition_path(
+        cfg.root, "clean", "reference_daily", filename="reference.parquet", date=cfg.date
+    )
+
+
+def run_reference(cfg, *, raw_dir: str | Path | None = None, force: bool = False, log=print) -> int:
+    """Build clean/reference_daily from data/raw/reference (fetching only missing raw files).
+    Skipped when already built, so `obl all` never touches the network after the first run."""
+    from lakekit.storage import is_done
+
+    if is_done(reference_path(cfg)) and not force:
+        log("reference: skipped (clean/reference_daily done)")
+        return 0
     raw = Path(raw_dir) if raw_dir else Path(cfg.root) / "raw" / "reference"
     rows, quar = [], []
     for sym in cfg.targets:
@@ -154,10 +167,7 @@ def run_reference(cfg, *, raw_dir: str | Path | None = None, log=print) -> int:
             quar.append(q)
     df = pl.DataFrame(rows, schema=REF_SCHEMA)
     assert_schema(df, REF_SCHEMA)
-    out = partition_path(
-        cfg.root, "clean", "reference_daily", filename="reference.parquet", date=cfg.date
-    )
-    write_parquet(df, out, sort_by="symbol", overwrite=True)
+    write_parquet(df, reference_path(cfg), sort_by="symbol", overwrite=True)
     qp = partition_path(
         cfg.root, "quarantine", "reference_daily", filename="reference.parquet", date=cfg.date
     )

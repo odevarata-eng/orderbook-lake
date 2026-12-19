@@ -133,11 +133,24 @@ def c1_bytes(ctx: Ctx):
         bad.append({"problem": "last message is not S/C", "value": ""})
     if m.get("stopped_after"):
         bad.append({"problem": "pass 1 stopped early (window cut)", "value": m["stopped_after"]})
+    # every pass-1 part must frame cleanly to its last byte (catches a truncated part)
+    for p in part_paths(ctx.cfg):
+        err = _walk_part(p)
+        if err:
+            bad.append({"problem": f"truncated frame in {p.name}", "value": err})
     note = (
         f"{m['total_messages']:,} frames; bytes framed {m['bytes_framed']:,} vs file "
         f"{m['file_size']:,}; last message S/C: {m['ended_with_end_of_messages']}"
     )
     return m["total_messages"], _df(bad), note
+
+
+def _walk_part(path) -> str:
+    data = Path(path).read_bytes()
+    pos, n = 0, len(data)
+    while pos + 10 <= n:
+        pos += 10 + ((data[pos + 8] << 8) | data[pos + 9])
+    return "" if pos == n else f"frame chain ends at {pos} of {n} bytes"
 
 
 def c2_source(ctx: Ctx):
@@ -174,6 +187,14 @@ def c3_counts(ctx: Ctx):
         )
     unknown = [k for k in m["counts"] if k.startswith("0x") or k not in _KNOWN]
     parts = part_paths(ctx.cfg)
+    if len(parts) != m["n_parts"]:
+        bad.append(
+            {
+                "identity": "finished parts == manifest n_parts",
+                "left": str(len(parts)),
+                "right": str(m["n_parts"]),
+            }
+        )
     in_parts = sum(read_marker(p)["n_target_messages"] for p in parts)
     dec = 0
     for p in parts:
